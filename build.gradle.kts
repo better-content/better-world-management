@@ -145,6 +145,12 @@ dependencies {
 }
 
 tasks.named<Jar>("jar") {
+    // Retain the old search sources for historical tests, not in the runtime artifact.
+    val own = "com/bettercontent/betterworldmanagement"
+    exclude("$own/InitialSpawn*.class", "$own/SingleplayerInitialSpawn*.class",
+        "$own/mixin/InitialSpawnLoginGateMixin.class", "$own/mixin/CreateWorldScreenInvoker.class",
+        "$own/mixin/CreateWorldScreenMixin.class", "$own/mixin/MinecraftInitialSpawnMixin.class",
+        "$own/mixin/MinecraftTickInvoker.class")
     manifest.attributes("MixinConfigs" to "better_world_management.mixins.json,better_world_management.recipes.mixins.json")
     finalizedBy("reobfJar")
 }

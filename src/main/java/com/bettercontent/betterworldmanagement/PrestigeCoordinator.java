@@ -339,14 +339,6 @@ public final class PrestigeCoordinator {
         return server.getWorldPath(LevelResource.ROOT).resolve(INITIAL_SPAWN_STATE);
     }
 
-    private static String readInitialSpawnStatus(MinecraftServer server) throws java.io.IOException {
-        Path path = initialSpawnStatePath(server);
-        if (Files.isSymbolicLink(path)) throw new java.io.IOException("Unsafe initial-spawn status path");
-        if (!Files.isRegularFile(path)) return null;
-        String value = Files.readString(path).strip();
-        return List.of("pending", "resolved", "fallback", "failed").contains(value) ? value : "failed";
-    }
-
     static void writeInitialSpawnStatus(MinecraftServer server, String status) throws java.io.IOException {
         Path path = initialSpawnStatePath(server);
         Files.createDirectories(path.getParent());
@@ -354,24 +346,8 @@ public final class PrestigeCoordinator {
     }
 
     public static com.bettercontent.betterworldmanagement.api.InitialSpawnService.Status initialSpawnStatus(MinecraftServer server) {
-        try {
-            String value = readInitialSpawnStatus(server);
-            if (value == null) {
-                if (System.getenv("BC_INITIAL_SPAWN_TARGET") != null
-                        || server.isSingleplayer() && InitialSpawnClientBridge.intent(server) != null)
-                    return com.bettercontent.betterworldmanagement.api.InitialSpawnService.Status.PENDING;
-                if (Files.exists(server.getWorldPath(LevelResource.ROOT)
-                        .resolve("data/better_world_management/initial-spawn-start-v2.tsv"))
-                        || server.getWorldData() instanceof net.minecraft.world.level.storage.PrimaryLevelData data
-                        && !data.overworldData().isInitialized())
-                    return com.bettercontent.betterworldmanagement.api.InitialSpawnService.Status.FAILED;
-            }
-            if (("resolved".equals(value) || "fallback".equals(value)) && !InitialSpawnCreation.mayAdmit(server))
-                return com.bettercontent.betterworldmanagement.api.InitialSpawnService.Status.FAILED;
-            return parseInitialSpawnStatus(value);
-        } catch (java.io.IOException error) {
-            return com.bettercontent.betterworldmanagement.api.InitialSpawnService.Status.FAILED;
-        }
+        // Keep the onboarding API linkable without making stale search state gate admission.
+        return com.bettercontent.betterworldmanagement.api.InitialSpawnService.Status.NOT_APPLICABLE;
     }
 
     static com.bettercontent.betterworldmanagement.api.InitialSpawnService.Status parseInitialSpawnStatus(String value) {

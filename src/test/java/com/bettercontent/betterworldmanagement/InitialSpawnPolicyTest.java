@@ -10,6 +10,10 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 final class InitialSpawnPolicyTest {
+    @Test void onboardingStatusDoesNotRequireAnInitialSpawnSearch() {
+        assertEquals(InitialSpawnService.Status.NOT_APPLICABLE, InitialSpawnService.status(null));
+    }
+
     @Test void onlyFreshGenerationZeroWorldsStartTheInitialSearch() {
         assertTrue(PrestigeCoordinator.shouldStartInitialSpawnSearch(false, null, true, 0));
         assertFalse(PrestigeCoordinator.shouldStartInitialSpawnSearch(false, null, false, 0));
