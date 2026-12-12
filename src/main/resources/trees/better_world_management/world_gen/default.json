@@ -1,0 +1,11 @@
+[
+  {
+    "only_if_loaded": "dtarsnouveau",
+    "select": "better_world_management:vexing_forest",
+    "apply": {
+      "species": "dtarsnouveau:purple_archwood",
+      "density": [0.6],
+      "chance": 0.8
+    }
+  }
+]

@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "better_world_management.refmap.json",
   "mixins": [
+    "ArchwoodRegionMixin",
     "SchematicPrinterMixin",
     "SchematicannonBlockEntityMixin",
     "SchematicFlightProvenanceMixin",
