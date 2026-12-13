@@ -10,7 +10,7 @@ public final class AxiomCatalog {
     public record Node(String id, String label, int branch, String description, String configuration) {}
     private static final List<String> BRANCHES = List.of("Industry", "Living Legacy", "Discovery", "Community", "Arcana", "Worldshaping");
     private static final List<Node> NODES = List.of(
-        new Node("iron_law", "Iron Law", 0, "Turn Hotstone, Black Shale, sand and gravel into refractory mix. Fire each portion into a Seared Brick.", ""),
+        new Node("iron_law", "Iron Law", 0, "Turn Embercrown, Black Shale, sand and gravel into refractory mix. Fire each portion into a Seared Brick.", ""),
         new Node("eternal_engine", "Eternal Engine", 0, "An alternate small water wheel uses eight planks around Andesite Alloy. Native stress and all other progression gates remain.", ""),
         new Node("alloy_testament", "Alloy Testament", 0, "Cast brass from copper and consumed zinc in a native Tinkers' casting basin. Nothing creates free alloy or reusable zinc.", ""),
         new Node("captive_hearth", "Captive Hearth", 0, "Build the existing Thermal Firebox with eight bricks around a furnace; native heat, pipes and fuel still apply.", ""),

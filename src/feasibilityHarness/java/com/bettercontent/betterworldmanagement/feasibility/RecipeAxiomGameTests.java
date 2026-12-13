@@ -157,14 +157,14 @@ public final class RecipeAxiomGameTests {
             helper.assertTrue(helper.getLevel().getRecipeManager().byKey(id(PREFIX + "iron_law/refractory_mix")).isEmpty(),
                     "Disabled refractory recipe present");
             rejectNativeCraft(helper, "iron_law/refractory_mix", new String[] {
-                    "better_ore_geology:hotstone", "better_ore_geology:black_shale", "minecraft:sand",
+                    "better_ore_geology:embercrown", "better_ore_geology:black_shale", "minecraft:sand",
                     "minecraft:sand", "minecraft:gravel", "minecraft:gravel", "", "", ""
             }, "kubejs:lineage_refractory_mix", -1);
             helper.succeed();
             return;
         }
         ItemStack mix = assemble(helper, "iron_law/refractory_mix", 3, 3, new String[] {
-                "better_ore_geology:hotstone", "better_ore_geology:black_shale", "minecraft:sand",
+                "better_ore_geology:embercrown", "better_ore_geology:black_shale", "minecraft:sand",
                 "minecraft:sand", "minecraft:gravel", "minecraft:gravel", "", "", ""
         }, "kubejs:lineage_refractory_mix", 4);
         BlockPos furnacePos = new BlockPos(1, 1, 1), blastPos = new BlockPos(2, 1, 1);

@@ -34,8 +34,8 @@ import net.minecraftforge.registries.ForgeRegistries;
 @GameTestHolder(FeasibilityMod.ID)
 @PrefixGameTestTemplate(false)
 public final class HazardsLootGuardNativeTests {
-    private static final ResourceLocation HOTSTONE = new ResourceLocation("better_ore_geology", "small_ore_chunk_hotstone");
-    private static final ResourceLocation NONEMPTY = new ResourceLocation(FeasibilityMod.ID, "hazards_support/nonempty_hotstone");
+    private static final ResourceLocation GHOSTPITCH = new ResourceLocation("better_ore_geology", "small_ore_chunk_ghostpitch");
+    private static final ResourceLocation NONEMPTY = new ResourceLocation(FeasibilityMod.ID, "hazards_support/nonempty_ghostpitch");
     private static final ResourceLocation EMPTY = new ResourceLocation(FeasibilityMod.ID, "hazards_support/empty");
     private HazardsLootGuardNativeTests() {}
 
@@ -68,10 +68,10 @@ public final class HazardsLootGuardNativeTests {
 
         void install() throws Exception {
             require(level.getServer().isSameThread() && level.getServer().isDedicatedServer(), "Actual dedicated server thread required");
-            require(ForgeRegistries.ITEMS.containsKey(HOTSTONE), "Pinned hotstone is not registered");
-            item = ForgeRegistries.ITEMS.getValue(HOTSTONE);
+            require(ForgeRegistries.ITEMS.containsKey(GHOSTPITCH), "Pinned Ghostpitch is not registered");
+            item = ForgeRegistries.ITEMS.getValue(GHOSTPITCH);
             ItemStack sample = new ItemStack(item);
-            require(sample.is(TagKey.create(Registries.ITEM, new ResourceLocation("better_ore_geology", "radioactive_forms/uranium/small_chunks"))), "Pinned hotstone tag mismatch");
+            require(sample.is(TagKey.create(Registries.ITEM, new ResourceLocation("better_ore_geology", "radioactive_forms/uranium/small_chunks"))), "Pinned Ghostpitch tag mismatch");
             var profile = LatentEmissionProfiles.resolve(sample).orElseThrow();
             require(profile.active() && profile.family().equals("uranium")
                     && profile.radiationStrength() == 2.0 && profile.heatStrength() == 0.5, "Pinned one-item fixed profile differs from 2.0/0.5");
@@ -149,7 +149,7 @@ public final class HazardsLootGuardNativeTests {
                         chests.get(0).unpackLootTable(null);
                         chests.get(1).unpackLootTable(null);
                         for (int index = 0; index < 3; index++) require(!chests.get(index).saveWithoutMetadata().contains("LootTable"), "Native business materialization did not clear loot metadata");
-                        require(singleHotstone(chests.get(0)) && singleHotstone(chests.get(2)), "Actual nonempty roll/preexisting real contents mismatch");
+                        require(singleGhostpitch(chests.get(0)) && singleGhostpitch(chests.get(2)), "Actual nonempty roll/preexisting real contents mismatch");
                         require(chests.get(1).isEmpty(), "Native empty table invented contents");
                     }
                 } else if (phase == 1) {
@@ -157,14 +157,14 @@ public final class HazardsLootGuardNativeTests {
                     if (phaseAge >= 80 && emissions[0] > 0 && emissions[2] > 0
                             && HazardsLootPolicyObserver.count(positions.get(0), true, false) > 0
                             && HazardsLootPolicyObserver.count(positions.get(2), true, false) > 0) {
-                        require(singleHotstone(chests.get(2)), "Real preexisting item lost after empty materialization");
+                        require(singleGhostpitch(chests.get(2)), "Real preexisting item lost after empty materialization");
                         System.out.println("WLM_HAZARDS_SUPPORT nonempty_roll=actual_dispatch empty_roll_existing_item=actual_dispatch no_extra_fixture_mutation=true");
                         insertedAt = level.getGameTime();
                         phase = 2; phaseAge = 0;
                         chests.get(1).setItem(0, new ItemStack(item)); // Real native insertion owns setChanged admission.
                     }
                 } else if (phaseAge >= 40 && emissions[1] > 0 && firstEmission[1] >= insertedAt) {
-                    for (int index = 0; index < 4; index++) require(singleHotstone(chests.get(index)), "Materialized fixed-item inventory changed");
+                    for (int index = 0; index < 4; index++) require(singleGhostpitch(chests.get(index)), "Materialized fixed-item inventory changed");
                     require(HazardsLootPolicyObserver.count(positions.get(1), true, false) > 0, "No actual Nuclear eligible policy visit after real insertion");
                     System.out.println("WLM_HAZARDS_SUPPORT PASS scope=native_loot_and_fixed_dispatch not_human_menu=true not_dose_or_heat_acceptance=true game_time="
                             + level.getGameTime() + " " + HazardsLootPolicyObserver.summary());
@@ -181,7 +181,7 @@ public final class HazardsLootGuardNativeTests {
             }
         }
 
-        boolean singleHotstone(ChestBlockEntity chest) {
+        boolean singleGhostpitch(ChestBlockEntity chest) {
             int count = 0;
             for (int slot = 0; slot < chest.getContainerSize(); slot++) {
                 ItemStack stack = chest.getItem(slot); // ONLY after actual materialization, never pending.
@@ -225,6 +225,6 @@ public final class HazardsLootGuardNativeTests {
     }
 
     private static void require(boolean condition, String message) { if (!condition) throw new IllegalStateException(message); }
-    private static final String NONEMPTY_JSON = "{\"type\":\"minecraft:chest\",\"pools\":[{\"rolls\":1,\"entries\":[{\"type\":\"minecraft:item\",\"name\":\"better_ore_geology:small_ore_chunk_hotstone\"}]}]}\n";
+    private static final String NONEMPTY_JSON = "{\"type\":\"minecraft:chest\",\"pools\":[{\"rolls\":1,\"entries\":[{\"type\":\"minecraft:item\",\"name\":\"better_ore_geology:small_ore_chunk_ghostpitch\"}]}]}\n";
     private static final String EMPTY_JSON = "{\"type\":\"minecraft:chest\",\"pools\":[]}\n";
 }
