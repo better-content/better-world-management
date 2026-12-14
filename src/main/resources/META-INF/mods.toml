@@ -36,6 +36,6 @@ side="BOTH"
 [[dependencies.${mod_id}]]
 modId="bloodmagic"
 mandatory=true
-versionRange="[3.3.7-49,3.4)"
+versionRange="[3.3.8-50,3.4)"
 ordering="AFTER"
 side="BOTH"
