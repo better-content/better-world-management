@@ -3,6 +3,7 @@ package com.bettercontent.betterworldmanagement.worldshaping.client;
 import com.bettercontent.betterworldmanagement.worldshaping.AxiomCatalog;
 import com.bettercontent.betterworldmanagement.worldshaping.AxiomView;
 import com.bettercontent.betterworldmanagement.worldshaping.WorldAxiomNetwork;
+import com.bettercontent.betterworldmanagement.worldshaping.WorldAxiomService;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -113,6 +114,14 @@ public final class WorldAxiomScreen extends Screen {
         toggle.active = mutable() && (chosen || view.selected().size() < view.budget());
         toggle.setTooltip(Tooltip.create(Component.literal(!view.operator() ? "Operator permission required." : view.locked() ? "This draft is sealed." : !pending.isEmpty() ? "Waiting for server confirmation." : !chosen && view.selected().size() >= view.budget() ? "No points remain. Release any other axiom; there are no prerequisites." : "Edits the next-generation draft, not the living world.")));
         if (layout.stacked()) button("< Atlas", 18, height - 31, 72, () -> { inspector = false; rebuild(); });
+        if (!WorldAxiomService.available(node.id())) {
+            if (!chosen) {
+                toggle.active = false;
+                toggle.setMessage(Component.literal("Unavailable"));
+            }
+            toggle.setTooltip(Tooltip.create(Component.literal("Celestial Events is not installed.")));
+            return;
+        }
         addConfigurationWidgets(node, r);
     }
 

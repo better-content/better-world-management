@@ -71,9 +71,17 @@ public final class WorldAxiomService {
             return Optional.of(build);
         } catch (Exception error) { throw new IllegalStateException("World-law startup rejected: " + error.getMessage(), error); }
     }
+    // Preserve catalog IDs and committed snapshots, but never invoke a missing calendar.
+    public static boolean available(String id) {
+        return !(id.equals("celestial_almanac") || id.equals("chosen_omen"))
+            || net.minecraftforge.fml.ModList.get().isLoaded("better_celestial_events");
+    }
+    private static void requireAvailable(String id) {
+        if (!available(id)) throw new IllegalStateException("Celestial Events is not installed. Release the point for " + id + " before succession.");
+    }
     public static boolean has(MinecraftServer server, String id) {
         AxiomCatalog.node(id);
-        return active(server).map(build -> build.selected().contains(id)).orElse(false);
+        return active(server).map(build -> build.selected().contains(id) && available(id)).orElse(false);
     }
     public static CompoundTag configuration(MinecraftServer server, String id) {
         AxiomCatalog.node(id);
@@ -133,12 +141,13 @@ public final class WorldAxiomService {
         Set<String> selected = new TreeSet<>(old.selected());
         Map<String, Map<String, String>> configs = new TreeMap<>(old.configuration());
         Map<String, String> payloads = new TreeMap<>(old.payloads()), nominators = new TreeMap<>(old.nominators());
-        if (!selected.remove(id)) { selected.add(id); configs.put(id, AxiomConfiguration.defaults(id)); }
+        if (!selected.remove(id)) { requireAvailable(id); selected.add(id); configs.put(id, AxiomConfiguration.defaults(id)); }
         else { configs.remove(id); payloads.remove(id); nominators.remove(id); }
         saveEdit(player.server, old, selected, configs, payloads, nominators);
     }
     public static void configure(ServerPlayer player, long revision, String id, CompoundTag tag) throws IOException {
         AxiomContracts.Build old = editable(player, revision);
+        requireAvailable(id);
         if (!old.selected().contains(id)) throw new IllegalStateException("Allocate this world law before configuring it");
         Map<String, String> values = new TreeMap<>();
         for (String key : tag.getAllKeys()) {
@@ -168,6 +177,7 @@ public final class WorldAxiomService {
         AxiomContracts.Build value = draft(server);
         Map<String, String> payloads = new TreeMap<>(value.payloads());
         for (String id : value.selected()) {
+            requireAvailable(id);
             AxiomConfiguration.validate(id, value.configuration().getOrDefault(id, Map.of()));
             if (AxiomCatalog.inheritance().contains(id)) {
                 CompoundTag payload = parsePayload(payloads.getOrDefault(id, "{}"));
@@ -194,6 +204,7 @@ public final class WorldAxiomService {
         PrestigeContracts.Lineage lineage = PrestigeService.lineage(server);
         AxiomContracts.identity(value, lineage.lineageId(), lineage.generation(), PrestigeService.worldName(server));
         if (!value.phase().equals("staged")) throw new IllegalStateException("World-law staged snapshot is invalid");
+        value.selected().forEach(WorldAxiomService::requireAvailable);
         for (String id : value.selected()) if (AxiomCatalog.inheritance().contains(id)) InheritanceAdapters.validate(server, id, parsePayload(value.payloads().getOrDefault(id, "{}")));
         AxiomContracts.write(control(server, RESET), value.phase("committed", transaction));
     }
